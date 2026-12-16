@@ -44,6 +44,15 @@ class MainActivity : FlutterActivity() {
                     startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
                     result.success(null)
                 }
+                "notifications" -> {
+                    try {
+                        Class.forName("android.app.StatusBarManager")
+                            .getMethod("expandNotificationsPanel")
+                            .invoke(getSystemService("statusbar"))
+                    } catch (e: Exception) {
+                    }
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
