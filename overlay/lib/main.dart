@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 const channel = MethodChannel('waxx/launcher');
 const accents = [Color(0xFFFFC53D), Color(0xFF5EE6C5), Color(0xFFFF7AA2), Color(0xFF8FB4FF)];
-const ink = Color(0xFF101A3A);
+const ink = Color(0xFF000000);
 
 void main() => runApp(MaterialApp(
       title: 'WAXX',
@@ -81,8 +81,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   }
 
   Widget tile(AppInfo a) => ListTile(
-        leading: Image.memory(a.icon, width: 40, gaplessPlayback: true),
-        title: Text(a.name, style: const TextStyle(fontSize: 18)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+        title: Text(a.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w300)),
         trailing: favs.contains(a.id) ? Icon(Icons.star, color: accents[accent], size: 18) : null,
         onTap: () {
           channel.invokeMethod('open', a.id);
@@ -134,7 +134,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     final hour = h24 ? now.hour : (now.hour % 12 == 0 ? 12 : now.hour % 12);
     String two(int n) => n.toString().padLeft(2, '0');
-    const big = TextStyle(fontSize: 128, height: 0.9, fontWeight: FontWeight.w900, letterSpacing: -6);
+    const big = TextStyle(fontSize: 80, height: 1, fontWeight: FontWeight.w200);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onVerticalDragEnd: (d) {
@@ -147,17 +147,25 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(two(hour), style: big),
-          Text(two(now.minute), style: big.copyWith(color: accents[accent])),
+          Text('${two(hour)}:${two(now.minute)}', style: big),
           const SizedBox(height: 12),
           Text('${days[now.weekday - 1]} ${now.day}/${now.month}', style: const TextStyle(fontSize: 18)),
           Expanded(
             child: ListView(
+              primary: false,
               reverse: true,
               children: [for (final a in apps.reversed.where((a) => favs.contains(a.id))) tile(a)],
             ),
           ),
-          const Center(child: Text('Swipe up for apps. Hold for settings.', style: TextStyle(color: Colors.white54))),
+          Center(
+            child: TextButton(
+              onPressed: () {
+                setState(() => drawer = true);
+                load();
+              },
+              child: Text('All apps', style: TextStyle(fontSize: 18, color: accents[accent])),
+            ),
+          ),
         ]),
       ),
     );
@@ -176,7 +184,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           ),
         ),
       ),
-      Expanded(child: ListView.builder(itemCount: shown.length, itemBuilder: (_, i) => tile(shown[i]))),
+      Expanded(child: apps.isEmpty ? const Center(child: Text('Loading apps')) : ListView.builder(itemCount: shown.length, itemBuilder: (_, i) => tile(shown[i]))),
     ]);
   }
 
