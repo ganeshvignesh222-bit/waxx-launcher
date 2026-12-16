@@ -35,6 +35,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   Set<String> favs = {}, hidden = {}, mindful = {};
   bool h24 = false, swipeDown = true, holdApps = false, drawer = false;
   int align = 0;
+  double size = 24;
+  bool showDate = true;
   String query = '';
   DateTime now = DateTime.now();
   Timer? timer;
@@ -75,6 +77,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       swipeDown = p['swipeDown'] != 'false';
       holdApps = p['holdApps'] == 'true';
       align = int.tryParse('${p['align']}') ?? 0;
+      size = (double.tryParse('${p['size']}') ?? 24).clamp(16, 36).toDouble();
+      showDate = p['showDate'] != 'false';
       theme.value = int.tryParse('${p['theme']}') ?? 0;
     });
   }
@@ -146,7 +150,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Text(a.name,
               textAlign: [TextAlign.left, TextAlign.center, TextAlign.right][align],
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w300)),
+              style: TextStyle(fontSize: size, fontWeight: FontWeight.w300)),
         ),
       );
 
@@ -207,6 +211,21 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       (refresh) => [
             choice('Theme', ['Black', 'Grey', 'White'], theme.value, 'theme', (i) => theme.value = i, refresh),
             choice('Text alignment', ['Left', 'Centre', 'Right'], align, 'align', (i) => align = i, refresh),
+            ListTile(
+              title: Text('Font size: ${size.round()}'),
+              subtitle: Slider(
+                min: 16,
+                max: 36,
+                divisions: 10,
+                value: size,
+                onChanged: (v) {
+                  setState(() => size = v);
+                  refresh();
+                },
+                onChangeEnd: (v) => save('size', v),
+              ),
+            ),
+            toggleRow('Show date', showDate, 'showDate', (v) => showDate = v, refresh),
             toggleRow('24-hour clock', h24, 'h24', (v) => h24 = v, refresh),
             ListTile(title: const Text('Home apps'), onTap: () => picker('Home apps', favs, 'favs')),
             ListTile(title: const Text('Hidden apps'), onTap: () => picker('Hidden apps', hidden, 'hidden')),
@@ -240,7 +259,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
             IconButton(tooltip: 'WAXX Settings', icon: const Icon(Icons.tune), onPressed: settings),
           ]),
           Text(time, textAlign: TextAlign.center, style: const TextStyle(fontSize: 72, fontWeight: FontWeight.w200)),
-          Text('${days[now.weekday - 1]} ${now.day}/${now.month}', textAlign: TextAlign.center),
+          if (showDate) Text('${days[now.weekday - 1]} ${now.day}/${now.month}', textAlign: TextAlign.center),
           const SizedBox(height: 32),
           Expanded(
             child: ListView(
