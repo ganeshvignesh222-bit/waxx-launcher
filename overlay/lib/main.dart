@@ -214,6 +214,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
             toggleRow('Swipe down for notifications', swipeDown, 'swipeDown', (v) => swipeDown = v, refresh),
             toggleRow('Long press opens all apps', holdApps, 'holdApps', (v) => holdApps = v, refresh),
             ListTile(title: const Text('Set default launcher'), onTap: () => channel.invokeMethod('defaultHome')),
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Text('WAXXZ0\nPowered by WAXX', textAlign: TextAlign.center, style: TextStyle(letterSpacing: 3)),
+            ),
           ]);
 
   Widget home() {
@@ -231,7 +235,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Align(alignment: Alignment.topRight, child: IconButton(tooltip: 'WAXX Settings', icon: const Icon(Icons.tune), onPressed: settings)),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            const Text('WAXXZ0', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: 4)),
+            IconButton(tooltip: 'WAXX Settings', icon: const Icon(Icons.tune), onPressed: settings),
+          ]),
           Text(time, textAlign: TextAlign.center, style: const TextStyle(fontSize: 72, fontWeight: FontWeight.w200)),
           Text('${days[now.weekday - 1]} ${now.day}/${now.month}', textAlign: TextAlign.center),
           const SizedBox(height: 32),
@@ -253,7 +260,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       TextField(
         onChanged: (v) => setState(() => query = v),
         decoration: InputDecoration(
-          hintText: 'Search apps',
+          hintText: 'Search WAXX',
           prefixIcon: IconButton(tooltip: 'Back', icon: const Icon(Icons.arrow_back), onPressed: close),
         ),
       ),
